@@ -1,0 +1,67 @@
+hidden_size: 128
+n_layers: 2
+n_heads: 4
+hidden_dropout_prob: 0.0
+initializer_range: 0.02
+layer_norm_eps: 1e-12
+loss_type: CE
+
+feature_cols: [image, text]
+feature_transformer: conditional
+item_transformer: conditional
+feature_dropout: 0.5
+attn_dropout: 0.5
+attn_dropout_prob: ~
+ff_dropout: 0.2
+feature_num_experts: 4
+feature_num_routed_queries: [16, 16, 16, 16]
+feature_num_routed_key_values: [16, 16, 16, 16]
+item_num_experts: 4
+item_num_routed_queries: [8, 8, 8, 8]
+item_num_routed_key_values: [8, 8, 8, 8]
+null_token_to_unrouted: False
+
+temperature: 1.0
+score_temperature: ~
+lambda_align: 1.0
+align_loss_weight: ~
+align_temperature: 0.5
+
+modal_feature_trainable: False
+image_feature_trainable: ~
+img_feature_trainable: ~
+vision_feature_trainable: ~
+text_feature_trainable: ~
+
+image_feature_path: ~
+img_feature_path: ~
+vision_feature_path: ~
+text_feature_path: ~
+
+image_suffix: ~
+img_suffix: ~
+vision_suffix: ~
+text_suffix: ~
+
+image_feature_size: ~
+img_feature_size: ~
+vision_feature_size: ~
+text_feature_size: ~
+image_feature_pooling: first
+img_feature_pooling: ~
+vision_feature_pooling: ~
+text_feature_pooling: first
+feature_pooling: first
+
+feature_index_offset: 0
+image_feature_index_offset: ~
+img_feature_index_offset: ~
+vision_feature_index_offset: ~
+text_feature_index_offset: ~
+
+item_id_mapping_path: ~
+item_feature_id_mapping_path: ~
+image_feature_id_mapping_path: ~
+img_feature_id_mapping_path: ~
+vision_feature_id_mapping_path: ~
+text_feature_id_mapping_path: ~

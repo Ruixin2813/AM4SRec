@@ -1,0 +1,84 @@
+embedding_size: 64
+hidden_size: ~
+embed_size: ~
+initializer_range: 0.02
+loss_type: BPR
+repeatable: False
+
+cf_model: LightGCN
+UI_layers: 2
+User_layers: 3
+Item_layers: 2
+weight_size: [64, 64, 64]
+hidden_size_list: ~
+message_dropout: 0.1
+
+regs: 1e-3
+reg_weight: ~
+temperature: 0.6
+user_loss_ratio: 0.03
+item_loss_ratio: 0.07
+contrastive_batch_size: 512
+contrastive_node_sample_size: 2048
+cl_node_sample_size: ~
+
+feature_cols: [image, text]
+knn_topk: 5
+mmhcl_topk: ~
+i2i_topk: ~
+knn_batch_size: 256
+knn_feature_batch_size: ~
+knn_min_sim: 0.0
+binary_i2i_edges: True
+norm_type: sym
+ui_graph_norm: sym
+user_graph_norm: rw
+item_graph_norm: sym
+item_graph_path: ~
+i2i_graph_path: ~
+
+train_neg_sample_args:
+  distribution: uniform
+  sample_num: 1
+  alpha: 1.0
+  dynamic: False
+  candidate_num: 0
+
+image_feature_path: ~
+img_feature_path: ~
+vision_feature_path: ~
+text_feature_path: ~
+audio_feature_path: ~
+
+image_suffix: ~
+img_suffix: ~
+vision_suffix: ~
+text_suffix: ~
+audio_suffix: ~
+
+image_feature_size: ~
+img_feature_size: ~
+vision_feature_size: ~
+text_feature_size: ~
+audio_feature_size: ~
+image_feature_pooling: first
+img_feature_pooling: ~
+vision_feature_pooling: ~
+text_feature_pooling: first
+audio_feature_pooling: first
+feature_pooling: first
+
+feature_index_offset: 0
+image_feature_index_offset: ~
+img_feature_index_offset: ~
+vision_feature_index_offset: ~
+text_feature_index_offset: ~
+audio_feature_index_offset: ~
+
+item_id_mapping_path: ~
+item_feature_id_mapping_path: ~
+image_feature_id_mapping_path: ~
+img_feature_id_mapping_path: ~
+vision_feature_id_mapping_path: ~
+text_feature_id_mapping_path: ~
+audio_feature_id_mapping_path: ~

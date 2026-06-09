@@ -1,0 +1,71 @@
+embedding_size: 64
+hidden_size: ~
+embed_size: ~
+initializer_range: 0.02
+repeatable: False
+
+n_ui_layers: 3
+UI_layers: ~
+n_layers: 1
+cl_loss: 0.01
+regs: 1e-4
+reg_weight: ~
+temperature: 0.2
+dropout_rate: 0.0
+
+feature_cols: [image, text]
+image_knn_k: 40
+text_knn_k: 10
+knn_topk: ~
+knn_batch_size: 256
+knn_device: auto
+knn_min_sim: 0.0
+binary_i2i_edges: False
+ui_graph_norm: sym
+item_graph_norm: sym
+cache_modal_graph: True
+smore_cache_dir: ~
+
+train_neg_sample_args:
+  distribution: uniform
+  sample_num: 1
+  alpha: 1.0
+  dynamic: False
+  candidate_num: 0
+
+image_feature_path: ~
+img_feature_path: ~
+vision_feature_path: ~
+text_feature_path: ~
+
+image_suffix: ~
+img_suffix: ~
+vision_suffix: ~
+text_suffix: ~
+
+image_feature_size: ~
+img_feature_size: ~
+vision_feature_size: ~
+text_feature_size: ~
+
+image_feature_pooling: first
+img_feature_pooling: ~
+vision_feature_pooling: ~
+text_feature_pooling: first
+feature_pooling: first
+
+feature_index_offset: 0
+image_feature_index_offset: ~
+img_feature_index_offset: ~
+vision_feature_index_offset: ~
+text_feature_index_offset: ~
+
+item_id_mapping_path: ~
+item_feature_id_mapping_path: ~
+image_feature_id_mapping_path: ~
+img_feature_id_mapping_path: ~
+vision_feature_id_mapping_path: ~
+text_feature_id_mapping_path: ~
+
+image_adj_path: ~
+text_adj_path: ~

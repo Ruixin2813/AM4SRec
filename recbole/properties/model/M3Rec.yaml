@@ -1,0 +1,45 @@
+hidden_size: 64
+num_layers: 2
+dropout_prob: 0.5
+initializer_range: 0.02
+loss_type: 'CE'
+
+d_state: 32
+d_conv: 4
+expand: 2
+detach_modal_mamba: True
+
+modal_feature_trainable: False
+image_feature_trainable: ~
+text_feature_trainable: ~
+
+image_feature_path: ~
+img_feature_path: ~
+vision_feature_path: ~
+text_feature_path: ~
+
+image_suffix: ~
+img_suffix: ~
+vision_suffix: ~
+text_suffix: ~
+
+image_feature_size: ~
+text_feature_size: ~
+image_feature_pooling: first
+img_feature_pooling: ~
+vision_feature_pooling: ~
+text_feature_pooling: first
+feature_pooling: first
+
+feature_index_offset: 0
+image_feature_index_offset: ~
+img_feature_index_offset: ~
+vision_feature_index_offset: ~
+text_feature_index_offset: ~
+
+item_id_mapping_path: ~
+item_feature_id_mapping_path: ~
+image_feature_id_mapping_path: ~
+img_feature_id_mapping_path: ~
+vision_feature_id_mapping_path: ~
+text_feature_id_mapping_path: ~

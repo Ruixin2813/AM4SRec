@@ -1,0 +1,69 @@
+# Ignore all top-level directories
+# .github/
+__pycache__/
+analysis/
+# asset/
+# conda/
+dataset/
+# docs/
+log/
+log_tensorboard/
+# recbole/
+run_example/
+saved/
+tests/
+
+# Ignore all top-level files except:
+# run_am4srec.py
+# am4srec_test.yaml
+# requirements.txt
+# .gitignore
+LICENSE
+MANIFEST.in
+README.md
+README_CN.md
+dmmd4sr_test.yaml
+e2imgrec_test.yaml
+hm4sr_test.yaml
+hyper.test
+m3rec_test.yaml
+mifusr_test.yaml
+mkf4mmrec_test.yaml
+mmhcl_test.yaml
+mmsrec_test.yaml
+moca_test.yaml
+nohup.out
+run_SINE.py
+run_am4sr.py
+run_bert4rec.py
+run_caser.py
+run_dien.py
+run_dmmd4sr.py
+run_e2imgrec.py
+run_fdsa.py
+run_gru4rec.py
+run_hm4sr.py
+run_hyper.py
+run_m3rec.py
+run_mifusr.py
+run_mkf4mmrec.py
+run_mmhcl.py
+run_mmmlp.py
+run_mmsrec.py
+run_moca.py
+run_mp4sr.py
+run_recbole.py
+run_recbole_group.py
+run_s3rec.py
+run_sasrec.py
+run_sgp.py
+run_sgp_art_offload.py
+run_smore.py
+run_test.sh
+run_unisrec.py
+setup.py
+significance_test.py
+smore_test.yaml
+style.cfg
+test.yaml
+unisrec_test.yaml

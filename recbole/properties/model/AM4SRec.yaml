@@ -1,0 +1,35 @@
+# am4srec.yaml
+
+# 基本设置
+model: AM4SRec
+dataset: art
+
+# 模型参数 (对应原始代码 args)
+hidden_size: 64         # embedding_dim
+n_layers: 2             # transformer_block
+n_heads: 2              # num_attention_heads
+dropout_prob: 0.1       # drop_rate
+max_seq_len: 20
+
+# 自定义融合层参数
+merged_att_layers: 2
+modal_sentence_len: 8
+id_embedding_dim: 768
+text_embedding_dim: 768
+image_embedding_dim: 768
+
+# Loss 权重
+tau: 0.1
+nip_lambda: 1.0
+ml_lambda: 0.01
+cmcl_lambda: 0.01
+norm_lambda: 0.01
+
+# 特征文件路径 (必须是 .pt 格式)
+# 原始代码加载的是 tensor，RecBole 中我们在这里指定路径
+text_feat_path: "path/to/t_feat.pt"
+image_feat_path: "path/to/v_feat.pt"
+id_feat_path: "path/to/i_feat.pt"
+
+# 如果有预计算的流行度列表
+# pop_prob_list: [0.1, 0.05, ...]

@@ -1,0 +1,51 @@
+hidden_size: 64
+n_dim: 64
+n_layers: 3
+norm_type: rw
+long_term: False
+mi_max: 0.8
+mi_min: 0.2
+mine_learning_rate: ~
+update_mine: True
+reg_weight: 1e-3
+reg: 1e-3
+initializer_range: 0.01
+loss_type: BPR
+bpr_loss_reduction: sum
+
+train_neg_sample_args:
+  distribution: uniform
+  sample_num: 1
+  alpha: 1.0
+  dynamic: False
+  candidate_num: 0
+
+graph_source: train
+mean_gnn_features: False
+all_item_chunk_size: 0
+
+image_field: ~
+text_field: ~
+image_feature_path: ~
+text_feature_path: ~
+image_suffix: ~
+text_suffix: ~
+
+image_feature_size: ~
+text_feature_size: ~
+image_feature_pooling: mean
+text_feature_pooling: mean
+feature_pooling: mean
+
+modal_feature_trainable: False
+image_feature_trainable: ~
+text_feature_trainable: ~
+
+feature_index_offset: 0
+image_feature_index_offset: ~
+text_feature_index_offset: ~
+
+item_id_mapping_path: ~
+item_feature_id_mapping_path: ~
+image_feature_id_mapping_path: ~
+text_feature_id_mapping_path: ~

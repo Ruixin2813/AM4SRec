@@ -1,0 +1,40 @@
+hidden_size: 768
+attn_head: 16
+n_blocks: 1
+dropout: 0.8
+initializer_range: 0.02
+loss_type: CE
+
+fuse_gl_flag: False
+emb_img_train: True
+emb_title_train: True
+
+image_feature_path: ~
+title_feature_path: ~
+image_feature_size: ~
+title_feature_size: ~
+image_feature_pooling: first
+title_feature_pooling: first
+feature_pooling: first
+feature_index_offset: 0
+image_feature_index_offset: ~
+title_feature_index_offset: ~
+
+item_feature_id_mapping_path: ~
+image_feature_id_mapping_path: ~
+title_feature_id_mapping_path: ~
+item_id_mapping_path: ~
+pairs_freq_path: ~
+
+use_kl_loss: True
+use_l2_reg_loss: True
+use_alignment_loss: True
+kl_loss_weight: 0.05
+l2_loss_weight: 0.001
+alignment_loss_weight: 0.001
+
+# Compatibility with the original E2ImgRec argument names.
+emb_img_model: ~
+emb_title_model: ~
+image_suffix: ~
+title_suffix: ~
