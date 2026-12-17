@@ -1,7 +1,4 @@
 # -*- coding: utf-8 -*-
-# @Time   : 2025/10/26
-# @Author : Adapted for RecBole
-# @File   :am4srec.py
 
 import torch
 import torch.nn as nn
@@ -160,7 +157,7 @@ class SelfAttention_QKKV(nn.Module):
         # Q * K_modal^T (Cross attention with ID features)
         attn_modal = torch.matmul(query, key_modal.transpose(-2, -1)) / self.temperature
         # Sum them up
-        attn = attn + attn_modal 
+        attn = attn + attn_modal
         p_attn = self.dropout(self.softmax(attn))
         return torch.matmul(p_attn, value), p_attn
 
@@ -206,10 +203,10 @@ class MultiScaleFusionAttention(nn.Module):
         self.W_Q = nn.Linear(hidden_size, hidden_size)
         self.W_K = nn.Linear(hidden_size, hidden_size)
         self.W_V = nn.Linear(hidden_size, hidden_size)
-        
+
         # 模态融合权重（QKKV思想的体现）
         self.fusion_gate = nn.Parameter(torch.ones(n_heads, 1, 1) * 0.5)
-        
+
         self.fc = nn.Linear(hidden_size, hidden_size)
         self.dropout = nn.Dropout(dropout)
 
@@ -217,7 +214,7 @@ class MultiScaleFusionAttention(nn.Module):
         # 从 1.0 (专注极短时间) 到 0.0 (全局关注)
         scales = [1.0 / math.pow(2, i) for i in range(n_heads)]
         self.register_buffer('scales', torch.tensor(scales).view(1, n_heads, 1, 1))
-        
+
         self.dropout = nn.Dropout(p=dropout)
         self.layer_norm = nn.LayerNorm(hidden_size, eps=1e-6)
 
@@ -253,7 +250,7 @@ class MultiScaleFusionAttention(nn.Module):
         dist = torch.arange(len_q, device=Q.device).view(-1, 1) - \
                torch.arange(len_k, device=Q.device).view(1, -1)
         dist = dist.float().abs().unsqueeze(0).unsqueeze(0) # [1, 1, len_q, len_k]
-        
+
         # 对不同的 Head 施加不同程度的时间惩罚
         # bias = - scale * dist
         temporal_bias = -1.0 * self.scales * dist
@@ -276,15 +273,15 @@ class MultiScaleFusionAttention_new(nn.Module):
         self.W_Q = nn.Linear(hidden_size, hidden_size)
         self.W_K = nn.Linear(hidden_size, hidden_size)
         self.W_V = nn.Linear(hidden_size, hidden_size)
-        
+
         # 保持原有的静态融合门控
         self.fusion_gate = nn.Parameter(torch.ones(n_heads, 1, 1) * 0.5)
-        
+
         # --- 核心改进 1: 可学习的对数尺度 ---
         # 初始值设为 [0.0, -2.0]，对应 exp 后约为 [1.0, 0.13]
         # Head 1 负责极短期，Head 2 初始负责较长时期
         self.log_scales = nn.Parameter(torch.tensor([0.0, -2.0]).view(1, n_heads, 1, 1))
-        
+
         # --- 核心改进 2: 每个头独立的温度调节系数 ---
         self.temp_weight = nn.Parameter(torch.ones(1, n_heads, 1, 1))
 
@@ -312,7 +309,7 @@ class MultiScaleFusionAttention_new(nn.Module):
         dist = torch.arange(len_q, device=Q.device).view(-1, 1) - \
                torch.arange(len_k, device=Q.device).view(1, -1)
         dist = dist.float().abs().unsqueeze(0).unsqueeze(0)
-        
+
         # 通过 exp 确保 scale > 0，模型会自动寻找长短期兴趣的最优分界点
         learned_scales = torch.exp(self.log_scales)
         temporal_bias = -1.0 * learned_scales * dist
@@ -326,10 +323,10 @@ class MultiScaleFusionAttention_new(nn.Module):
 
         out = torch.matmul(attn_prob, v)
         out = out.transpose(1, 2).contiguous().view(batch_size, -1, self.hidden_size)
-        
+
         # 统一 FC 与 Dropout 顺序以稳定残差
         out = self.dropout(self.fc(out))
-        return self.layer_norm(Q + out)   
+        return self.layer_norm(Q + out)
 
 class TransformerBlock_QKKV(nn.Module):
     def __init__(self, d_model, n_heads, d_inner, dropout):
@@ -370,7 +367,7 @@ class MergedAttentionFusion(nn.Module):
 
         att_output = torch.cat([lang_feats, visn_feats, id_feats], dim=1)
         att_output = self.dropout(att_output)
-        
+
         mask_output = torch.cat([lang_mask, visn_mask, id_mask], dim=-1)
         mask_output = mask_output.expand((-1, -1, mask_output.size(-1), -1))
 
@@ -381,7 +378,7 @@ class MergedAttentionFusion(nn.Module):
         z = att_output[:, -self.modal_sentence_len:, :][:, 0] # ID
         x = att_output[:, :self.num_words_title, :][:, 0] # Text
         y = att_output[:, self.num_words_title:-self.modal_sentence_len, :][:, 0] # Visual
-        
+
         return z, x, y
 
 class MergedAttentionFusion_QKKV(nn.Module):
@@ -390,7 +387,7 @@ class MergedAttentionFusion_QKKV(nn.Module):
         super(MergedAttentionFusion_QKKV, self).__init__()
         self.transformer_blocks = nn.ModuleList([
             TransformerBlock_QKKV(embedding_dim, n_heads, embedding_dim * 4, dropout)
-            for _ in range(max(1, n_layers)) 
+            for _ in range(max(1, n_layers))
         ])
 
     def forward(self, id_feats, modal_feats):
@@ -427,7 +424,7 @@ class CustomTransformerEncoder(nn.Module):
         # Generate position IDs
         position_ids = torch.arange(log_mask.size(1), dtype=torch.long, device=log_mask.device)
         position_ids = position_ids.unsqueeze(0).expand_as(log_mask)
-        
+
         output = self.layer_norm(input_embs + self.position_embedding(position_ids))
         output = self.dropout(output)
         for transformer in self.transformer_blocks:
@@ -438,23 +435,32 @@ class CustomTransformerEncoder(nn.Module):
 # Part 5: Main Model Class (AM4SRec)
 # ============================================================================
 
+def _feature_table(path):
+    """Load an aligned item table with the padding row at index zero."""
+    path = os.fspath(path)
+    if path.lower().endswith(".npy"):
+        return torch.from_numpy(np.load(path, mmap_mode="c", allow_pickle=False))
+    return torch.load(path, map_location="cpu", weights_only=True)
+
+
+
 class AM4SRec(SASRec):
     """
     Multi-Modal SASRec migrated from custom PyTorch implementation.
     Includes IMT and MT(QKKV) fusion modules.
     """
-    # input_type = InputType.PAIRwise 
+    # input_type = InputType.PAIRwise
 
     def __init__(self, config, dataset):
         super(AM4SRec, self).__init__(config, dataset)
 
         # --- Hyperparameters ---
         self.embedding_dim = config['hidden_size'] # args.embedding_dim
-        self.max_seq_len = config['max_seq_len'] 
+        self.max_seq_len = config['max_seq_len']
         self.n_layers = config['n_layers'] # args.transformer_block
         self.n_heads = config['n_heads'] # args.num_attention_heads
         self.attn_dropout_prob = config['attn_dropout_prob'] # args.drop_rate
-        
+
         # Fusion Params
         # self.num_words_title = config['num_words_title']
         # self.image_sentence_len = config['image_sentence_len']
@@ -465,12 +471,12 @@ class AM4SRec(SASRec):
         # 动态 Alpha 配置
         self.start_alpha = config['start_alpha'] if 'start_alpha' in config else 1.0
         self.end_alpha = config['end_alpha'] if 'end_alpha' in config else 1.5
-        self.total_epochs = config['epochs'] 
+        self.total_epochs = config['epochs']
         self.current_epoch = 0 # 初始 epoch
 
         # Loss Params
         self.tau = config['tau']
-        self.temper = config['temper'] 
+        self.temper = config['temper']
         self.nip_lambda = config['nip_lambda']
         self.ml_lambda = config['ml_lambda']
         self.cmcl_lambda = config['cmcl_lambda']
@@ -487,47 +493,27 @@ class AM4SRec(SASRec):
         self.id_fusion = config['id_fusion']
         self.sm_prob = config['sm_prob']
 
-        # Define embeddings for text 
+        # Define embeddings for text
         trans_text = nn.Linear(30, 8).to('cpu')
         t_feat = torch.zeros((self.n_items, 30, 768))
-        # t_feat[:, :30, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/t_feat_Sport_30.pt",map_location='cpu')
-        t_feat[:, :30, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/t_feat_Art_30.pt",map_location='cpu')
-        # t_feat[:, :30, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/t_feat_Electronics_30.pt",map_location='cpu')
-        # t_feat[:, :30, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/t_feat_M_ML-1M_30.pt",map_location='cpu')
-        # t_feat[:, :30, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/t_feat_Office_30.pt",map_location='cpu')
+        t_feat[:, :30, :] = _feature_table(config["text_feature_path"])
         t_feat = trans_text(t_feat[1:, :30, :].transpose(1, 2)).transpose(1, 2).detach().numpy()
         self.t_embs = torch.from_numpy(t_feat).float().to(self.device)
         del t_feat
 
-        # Define embeddings for vision 
+        # Define embeddings for vision
         trans_visual = nn.Linear(50, 8).to('cpu')
         v_feat  = torch.zeros((self.n_items, 50, 768))
-        # v_feat[:, :50, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/v_feat_Sport.pt",map_location='cpu')
-        v_feat[:, :50, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/v_feat_Art.pt",map_location='cpu')
-        # v_feat[:, :50, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/v_feat_Electronics.pt",map_location='cpu')
-        # v_feat[:, :50, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/v_feat_M_ML-1M.pt",map_location='cpu')
-        # v_feat[:, :50, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/v_feat_Office.pt",map_location='cpu')
+        v_feat[:, :50, :] = _feature_table(config["image_feature_path"])
         v_feat = trans_visual(v_feat[1:, :50, :].transpose(1, 2)).transpose(1, 2).detach().numpy()
         self.v_embs = torch.from_numpy(v_feat).float().to(self.device)
         del v_feat
 
-        # Define embeddings for anchor id 
+        # Define embeddings for anchor id
         id_t_feat  = torch.zeros((self.n_items, 4, 768))
-        # id_t_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/m_feat_Sport_4_30.pt",map_location='cpu')
-        # id_t_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/m_feat_Art_4_15.pt",map_location='cpu')
-        id_t_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/m_feat_Art_4_" + str(self.idt_len) + ".pt",map_location='cpu')
-        # id_t_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/m_feat_Electronics_4_30.pt",map_location='cpu')
-        # id_t_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/m_feat_Electronics_4_" + str(self.idt_len) + ".pt",map_location='cpu')
-        # id_t_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/m_feat_M_ML-1M_4_" + str(self.idt_len) + ".pt",map_location='cpu')
-        # id_t_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/m_feat_Office_4_" + str(self.idt_len) + ".pt",map_location='cpu')
+        id_t_feat[:, :4, :] = _feature_table(config["anchor_text_feature_path"])
         id_v_feat  = torch.zeros((self.n_items, 4, 768))
-        # id_v_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/i_feat_Sport_4_30.pt",map_location='cpu')
-        # id_v_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/i_feat_Art_4_30.pt",map_location='cpu')
-        id_v_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/i_feat_Art_4_" + str(self.idv_len) + ".pt",map_location='cpu')
-        # id_v_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/i_feat_Electronics_4_30.pt",map_location='cpu')
-        # id_v_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/i_feat_Electronics_4_" + str(self.idv_len) + ".pt",map_location='cpu')
-        # id_v_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/i_feat_M_ML-1M_4_" + str(self.idv_len) + ".pt",map_location='cpu')
-        # id_v_feat[:, :4, :] = torch.load("/home/tuijiansuanfa/liruixin/program/MMT/code/i_feat_Office_4_" + str(self.idv_len) + ".pt",map_location='cpu')
+        id_v_feat[:, :4, :] = _feature_table(config["anchor_image_feature_path"])
         self.id_embs = torch.stack((id_t_feat[1:, :4, :].float(), id_v_feat[1:, :4, :].float()), dim=2).reshape(id_t_feat[1:, :4, :].float().shape[0], -1, id_t_feat[1:, :4, :].float().shape[2]).to(self.device)
         del id_t_feat,id_v_feat
 
@@ -577,7 +563,7 @@ class AM4SRec(SASRec):
         #     num_words_title=self.num_words_title,
         #     modal_sentence_len=self.modal_sentence_len
         # )
-        
+
         # 2b. MT (QKKV Fusion)
         self.MT = MergedAttentionFusion_QKKV(
             embedding_dim=self.embedding_dim,
@@ -593,6 +579,34 @@ class AM4SRec(SASRec):
             nn.Linear(self.hidden_size, 3),
             nn.Softmax(dim=-1)
         )
+
+        # Store the frozen representations along with the model parameters.
+        for name in ("t_embs", "v_embs", "id_embs"):
+            table = getattr(self, name)
+            delattr(self, name)
+            self.register_buffer(name, table)
+
+        # The constructor receives the augmented RecBole training split.
+        self.prior_n0 = float(config["n0"])
+        self.prior_w = float(config["w"])
+        if self.prior_n0 <= 0:
+            raise ValueError("n0 must be positive")
+        train = dataset.inter_feat
+        item = dataset.iid_field
+        lengths = train[dataset.config["ITEM_LIST_LENGTH_FIELD"]]
+        # Each first interaction occurs only in a length-one history.
+        first = train[item + dataset.config["LIST_SUFFIX"]][lengths == 1, 0]
+        counts = torch.bincount(torch.cat((train[item], first)), minlength=self.n_items)
+        if counts[0] != 0:
+            raise ValueError("Training interactions must exclude padding")
+        n = self.n_items - 1
+        order = torch.argsort(counts[1:], stable=True) + 1
+        q4 = torch.zeros_like(counts, dtype=torch.bool)
+        q4[order] = torch.arange(n, device=counts.device) * 4 // n == 3
+        self.register_buffer("prior_q4", q4, persistent=False)
+        self.register_buffer("prior_log_freq", (counts.float() + self.prior_n0).log(),
+                             persistent=False)
+
 
     # --- Loss Helper Functions ---
     def next_item_pred_task(self, seq_output, same_pos_id, pos_item_emb):
@@ -653,7 +667,7 @@ class AM4SRec(SASRec):
 
         beta_logits_S = logits_S / tau
         beta_logits_T = logits_T / tau
-        
+
         p_T = F.softmax(beta_logits_T, dim=-1)
         loss = -(p_T * F.log_softmax(beta_logits_S, dim=-1)).sum(dim=-1).mean()
 
@@ -672,29 +686,29 @@ class AM4SRec(SASRec):
         # 1. 动态温度计算（基于分布的确定性）
         # 确定性越高，温度越低（更尖锐）
         entropy = -torch.sum(F.softmax(logits_T, dim=-1) * F.log_softmax(logits_T, dim=-1), dim=-1)
-        
+
         # 2. 归一化熵 (H_norm = H / log(N))
         # 假设 num_items 是分类的总数，N 越大，max_entropy 越大
         num_items = logits_T.size(-1)
         max_entropy = math.log(num_items)
         normalized_entropy = entropy / max_entropy
-        
+
         # 3. Tanh 映射逻辑
         # 我们希望 normalized_entropy 在 0.4~0.6 之间时，tau 接近 0.3
         # 当 alpha=2 时，H_norm 从 0.2 到 0.8 变化，tau 会平滑地从 0.25 变到 0.35
-        alpha = 2.0 
+        alpha = 2.0
         center = 0.5 # 这里的 center 可以根据你之前观察到的 normalized_entropy 均值微调
-        
+
         # 计算动态偏移量，范围在 [-0.1, 0.1]
         offset = 0.1 * torch.tanh(alpha * (normalized_entropy - center))
         tau_dynamic = tau + offset
-        
+
         # 物理保底收缩（防止极端 N 导致溢出）
         tau_dynamic = torch.clamp(tau_dynamic, min=0.2, max=0.4).mean()
-        
+
         beta_logits_S = logits_S / tau_dynamic
         beta_logits_T = logits_T / tau_dynamic
-        
+
         p_T = F.softmax(beta_logits_T, dim=-1)
         loss = -(p_T * F.log_softmax(beta_logits_S, dim=-1)).sum(dim=-1).mean()
 
@@ -703,13 +717,13 @@ class AM4SRec(SASRec):
     def modality_contrastive_task(self, mod1, mod2, pos_id):
         mod1 = F.normalize(mod1, dim=1)
         mod2 = F.normalize(mod2, dim=1)
-        
+
         # 确保你在 __init__ 中有 self.temper = config['tau'] 或类似赋值
-        temper = self.temper 
-        
+        temper = self.temper
+
         # 1. 计算正样本得分
         pos_logits = torch.exp((mod1 * mod2).sum(dim=1, keepdim=True) / temper)
-        
+
         # 2. 计算所有成对的 logits
         neg_logits1 = torch.matmul(mod1, mod2.t()) / temper
         neg_logits2 = torch.matmul(mod1, mod1.t()) / temper
@@ -718,7 +732,7 @@ class AM4SRec(SASRec):
         # 3. 创建 Mask：排除对角线（自身与自身）
         bs = pos_id.shape[0]
         mask = torch.eye(bs, dtype=torch.bool, device=mod1.device)
-        
+
         # 4. 核心修复：使用极小负数 (-1e9) 进行 Mask
         # 这样在 exp(-1e9) 之后会变成 0，不会像你之前的代码那样导致分母出现负数
         mask_val = torch.tensor([-1e9], dtype=torch.float, device=mod1.device)
@@ -735,14 +749,14 @@ class AM4SRec(SASRec):
         # 注意：不再需要减去 neg_logits22，因为上一步已经通过 Mask 把它变 0 了
         loss1 = -torch.log((pos_logits + 1e-8) / (neg_sum1 + neg_sum2 + 1e-8))
         loss2 = -torch.log((pos_logits + 1e-8) / (neg_sum1 + neg_sum3 + 1e-8))
-        
+
         return (loss1.mean() + loss2.mean()) / 2.0
 
     def get_current_alpha(self):
             """线性增长策略：随着 epoch 增加，alpha 从 start 变到 end"""
             if self.total_epochs <= 1:
                 return self.start_alpha
-            
+
             # 计算进度比例 (0.0 ~ 1.0)
             progress = min(self.current_epoch / self.total_epochs, 1.0)
             # 线性插值
@@ -754,10 +768,10 @@ class AM4SRec(SASRec):
         mod1 = F.normalize(mod1, dim=1)
         mod2 = F.normalize(mod2, dim=1)
         temper = self.temper
-        
+
         # 获取当前的动态 alpha
         alpha = self.get_current_alpha()
-        
+
         # 1. 计算所有成对的相似度 (Logits)
         # 注意：这里先不加 exp，因为要对负样本做 alpha 缩放
         pos_logits = (mod1 * mod2).sum(dim=1, keepdim=True) / temper # [B, 1]
@@ -769,7 +783,7 @@ class AM4SRec(SASRec):
         bs = pos_id.shape[0]
         mask = torch.eye(bs, dtype=torch.bool, device=mod1.device)
         mask_val = torch.tensor([-1e9], device=mod1.device)
-        
+
         # 3. 硬负样本挖掘核心：对负样本 Logits 进行 alpha 次方缩放
         # 逻辑：logits * alpha 之后再取 exp，等同于 exp(logits)^alpha
         def get_hard_neg_sum(logits, mask, alpha):
@@ -785,7 +799,7 @@ class AM4SRec(SASRec):
         # 但通常为了保持正样本吸引力稳定，分子使用 exp(pos_logits)，分母加入缩放后的负样本
         loss1 = -torch.log(torch.exp(pos_logits) / (torch.exp(pos_logits) + neg_sum1 + neg_sum2 + 1e-8))
         loss2 = -torch.log(torch.exp(pos_logits) / (torch.exp(pos_logits) + neg_sum1 + neg_sum3 + 1e-8))
-        
+
         return (loss1.mean() + loss2.mean()) / 2.0
 
     def uniformity_loss(self, x, t=2.0):
@@ -793,11 +807,11 @@ class AM4SRec(SASRec):
         # x shape: [B, H]
         # 1. 投影到单位超球面 (L2 归一化)
         x = F.normalize(x, dim=-1)
-        
+
         # 2. 计算 Batch 内两两样本的欧式距离平方
         # pdist 效率极高，返回的是一维的压缩距离矩阵
         sq_dist = torch.pdist(x, p=2).pow(2)
-        
+
         # 3. 计算排斥力
         return torch.log(torch.exp(-t * sq_dist).mean())
 
@@ -839,7 +853,7 @@ class AM4SRec(SASRec):
         if self.id_fusion:
             # ID 模态
             result_id = emb_id * mask1 + emb_text * mask2 + emb_visual * mask3
-        
+
         # Text 模态
         result_text = emb_text * mask1 + emb_id * mask2 + emb_visual * mask3
 
@@ -851,7 +865,7 @@ class AM4SRec(SASRec):
     def calculate_loss(self, interaction):
         item_seq = interaction[self.ITEM_SEQ]
         item_seq_len = interaction[self.ITEM_SEQ_LEN]
-        # pos_id = interaction['item_id']   
+        # pos_id = interaction['item_id']
         pos_id = interaction[self.POS_ITEM_ID]
 
         # Forward Pass
@@ -876,8 +890,8 @@ class AM4SRec(SASRec):
         if self.mt_flag:
             t_seq = self.MT(id_seq, t_seq)
             v_seq = self.MT(id_seq, v_seq)
-            
-        # triple modals sequence mixup    
+
+        # triple modals sequence mixup
         if self.sm_flag:
             id_seq, t_seq, v_seq =self.triple_seq_mixup(item_seq, id_seq, t_seq, v_seq)
 
@@ -914,27 +928,27 @@ class AM4SRec(SASRec):
         if self.fuse_flag :
             nip_loss = self.nip_lambda * (
                 self.next_item_pred_task_fuse(seq_output_id, same_pos_id, pos_item_emb_id, seq_output_desc, seq_output_img) +
-                self.next_item_pred_task_fuse(seq_output_desc, same_pos_id, pos_item_emb_desc, seq_output_id, seq_output_img) + 
-                self.next_item_pred_task_fuse(seq_output_img, same_pos_id, pos_item_emb_img, seq_output_desc, seq_output_desc)
+                self.next_item_pred_task_fuse(seq_output_desc, same_pos_id, pos_item_emb_desc, seq_output_id, seq_output_img) +
+                self.next_item_pred_task_fuse(seq_output_img, same_pos_id, pos_item_emb_img, seq_output_desc, seq_output_id)
             )
         else:
             nip_loss = self.nip_lambda * (
                 self.next_item_pred_task(seq_output_id, same_pos_id, pos_item_emb_id) +
-                self.next_item_pred_task(seq_output_desc, same_pos_id, pos_item_emb_desc) + 
+                self.next_item_pred_task(seq_output_desc, same_pos_id, pos_item_emb_desc) +
                 self.next_item_pred_task(seq_output_img, same_pos_id, pos_item_emb_img)
             )
-    
+
         # 2. KL loss (Mutual)
         if self.auxiliary_flag:
             ml_loss = self.ml_lambda * (
-                self.mutual_learning_task_auxiliary(id_logits, (t_logits + v_logits)/2, self.tau) + 
-                self.mutual_learning_task_auxiliary(t_logits, id_logits, self.tau) + 
+                self.mutual_learning_task_auxiliary(id_logits, (t_logits + v_logits)/2, self.tau) +
+                self.mutual_learning_task_auxiliary(t_logits, id_logits, self.tau) +
                 self.mutual_learning_task_auxiliary(v_logits, id_logits, self.tau)
             )
         else:
             ml_loss = self.ml_lambda * (
-                self.mutual_learing_task(id_logits, (t_logits + v_logits)/2, self.tau) + 
-                self.mutual_learing_task(t_logits, id_logits, self.tau) + 
+                self.mutual_learing_task(id_logits, (t_logits + v_logits)/2, self.tau) +
+                self.mutual_learing_task(t_logits, id_logits, self.tau) +
                 self.mutual_learing_task(v_logits, id_logits, self.tau)
             )
         # 3. CMCL Loss (Contrastive)
@@ -956,9 +970,9 @@ class AM4SRec(SASRec):
         norm_loss =self.norm_lambda * (
             self.uniformity_loss(seq_output_desc) +
             self.uniformity_loss(seq_output_id) +
-            self.uniformity_loss(seq_output_img) 
+            self.uniformity_loss(seq_output_img)
         )
-        
+
 
 
         total_loss = nip_loss + ml_loss + cmcl_loss + norm_loss
@@ -978,18 +992,18 @@ class AM4SRec(SASRec):
     def get_weighted_score(self, seq_output_id, seq_output_desc, seq_output_img, id_embs, desc_embs, img_embs):
         # 1. 拼接三个模态的序列表示
         combined_features = torch.cat([seq_output_id, seq_output_desc, seq_output_img], dim=-1) # [B, H*3]
-        
+
         # 2. 计算动态权重 (alpha, beta, gamma)
         weights = self.confidence_gate(combined_features) # [B, 3]
         alpha = weights[:, 0].unsqueeze(1)
         beta = weights[:, 1].unsqueeze(1)
         gamma = weights[:, 2].unsqueeze(1)
-        
+
         # 3. 分别计算各模态的原始分数 (假设进行全量物品内积)
         score_id = torch.matmul(seq_output_id, id_embs.transpose(0, 1))
         score_desc = torch.matmul(seq_output_desc, desc_embs.transpose(0, 1))
         score_img = torch.matmul(seq_output_img, img_embs.transpose(0, 1))
-        
+
         # 4. 加权求和得到最终分数
         final_score = alpha * score_id + beta * score_desc + gamma * score_img
         return final_score
@@ -1003,9 +1017,9 @@ class AM4SRec(SASRec):
         self.id_embedding.weight.data[1:].copy_(id_embs)
         t_embs = self.desc_attn(self.t_embs)
         self.desc_embedding.weight.data[1:].copy_(t_embs)
-        v_embs = self.img_attn(self.v_embs)  
+        v_embs = self.img_attn(self.v_embs)
         self.img_embedding.weight.data[1:].copy_(v_embs)
-        
+
         id_embs = self.moe_0(self.id_embedding.weight)
         t_embs = self.moe_1(self.desc_embedding.weight)
         v_embs = self.moe_2(self.img_embedding.weight)
@@ -1017,14 +1031,14 @@ class AM4SRec(SASRec):
         if self.mt_flag:
             t_seq = self.MT(id_seq, t_seq)
             v_seq = self.MT(id_seq, v_seq)
-        # # triple modals sequence mixup    
+        # # triple modals sequence mixup
         # if self.sm_flag:
         #     id_seq, t_seq, v_seq =self.triple_seq_mixup(item_seq, id_seq, t_seq, v_seq)
         # transformer layers
         seq_output_id = self.forward(item_seq, id_seq, item_seq_len)
         seq_output_desc = self.forward(item_seq, t_seq, item_seq_len)
         seq_output_img = self.forward(item_seq, v_seq, item_seq_len)
-        
+
         # compute the prediction score
         seq_output_id = F.normalize(seq_output_id, dim=-1)
         id_embs = F.normalize(id_embs, dim=-1)
@@ -1034,8 +1048,14 @@ class AM4SRec(SASRec):
         v_embs = F.normalize(v_embs, dim=-1)
 
         if self.weighted_score_flag:
-            scores = self.get_weighted_score(seq_output_id, seq_output_desc, seq_output_img, id_embs, t_embs, v_embs) 
+            scores = self.get_weighted_score(seq_output_id, seq_output_desc, seq_output_img, id_embs, t_embs, v_embs)
         else:
             scores = torch.matmul(seq_output_id, id_embs.transpose(0, 1)) + torch.matmul(seq_output_desc, t_embs.transpose(0, 1)) + torch.matmul(seq_output_img, v_embs.transpose(0, 1))
-        return scores
-
+        if self.prior_w == 0:
+            return scores
+        # The input contains the observed prefix, never the current target.
+        positions = torch.arange(item_seq.size(1), device=item_seq.device)
+        mask = positions.unsqueeze(0) < item_seq_len.unsqueeze(1)
+        head = self.prior_q4[item_seq] & mask
+        p_u = head.sum(dim=1, keepdim=True).float() / item_seq_len.clamp_min(1).unsqueeze(1)
+        return scores / self.temper + self.prior_w * p_u * self.prior_log_freq

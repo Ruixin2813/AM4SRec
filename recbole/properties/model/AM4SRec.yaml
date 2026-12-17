@@ -33,3 +33,11 @@ id_feat_path: "path/to/i_feat.pt"
 
 # 如果有预计算的流行度列表
 # pop_prob_list: [0.1, 0.05, ...]
+
+# Revised model: popularity prior (n0, w) and aligned feature tables (.pt or .npy, row 0 = padding)
+n0: 20                    # Art 20, Electronics 10, Office 20
+w: 1.0
+text_feature_path: path/to/text_features.pt
+image_feature_path: path/to/image_features.pt
+anchor_text_feature_path: path/to/anchor_text_features.pt
+anchor_image_feature_path: path/to/anchor_image_features.pt
