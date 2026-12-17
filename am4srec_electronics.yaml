@@ -1,0 +1,150 @@
+ENTITY_ID_FIELD: entity_id
+HEAD_ENTITY_ID_FIELD: head_id
+ITEM_ID_FIELD: item_id
+ITEM_ID_LIST_FILED: item_id_list
+ITEM_LIST_LENGTH_FIELD: item_length
+LABEL_FIELD: label
+LIST_SUFFIX: _list
+MAX_ITEM_LIST_LENGTH: 30
+NEG_PREFIX: neg_
+POSITION_FIELD: position_id
+RATING_FIELD: rating
+RELATION_ID_FIELD: relation_id
+TAIL_ENTITY_ID_FIELD: tail_id
+TIME_FIELD: timestamp
+USER_ID_FIELD: user_id
+adaptor_dropout_prob: 0.2
+adaptor_layers:
+- 768
+- 64
+additional_feat_suffix: null
+alias_of_entity_id: null
+alias_of_item_id: null
+alias_of_relation_id: null
+alias_of_user_id: null
+alpha_flag: true
+attn_dropout_prob: 0.1
+auxiliary_flag: false
+benchmark_filename: null
+cache_modal_graph: false
+clip_grad_norm:
+  max_norm: 5
+  norm_type: 2
+cmcl_lambda: 0.05
+data_path: dataset
+dataloaders_save_path: null
+dataset: electronics
+dataset_save_path: null
+discretization: null
+dropout_prob: 0.1
+enable_amp: false
+enable_scaler: false
+entity_kg_num_interval: null
+epochs: 300
+eval_args:
+  group_by: none
+  mode:
+    test: full
+    valid: full
+  order: TO
+  split:
+    LS: valid_and_test
+eval_batch_size: 4096
+eval_step: 1
+field_separator: "\t"
+filter_inter_by_user_or_item: true
+fuse_flag: true
+hidden_act: sigmoid
+hidden_dropout_prob: 0.1
+hidden_size: 64
+id_embedding_dim: 768
+id_fusion: false
+idt_len: 12
+idv_len: 30
+image_embedding_dim: 768
+initializer_range: 0.02
+inner_size: 64
+item_inter_num_interval: null
+kg_reverse_r: false
+lambda: 0.01
+layer_norm_eps: 1.0e-06
+learner: adam
+learning_rate: 0.001
+load_col:
+  inter:
+  - user_id
+  - item_id
+  - rating
+  - timestamp
+  - item_id_list
+log_wandb: false
+loss_decimal_place: 4
+loss_type: CE
+max_seq_len: 30
+merged_att_layers: 3
+metric_decimal_place: 8
+metrics:
+- Hit
+- NDCG
+min_item_inter: 0
+min_user_inter: 0
+ml_lambda: 0.01
+modal_sentence_len: 8
+mt_flag: true
+n_exps: 4
+n_heads: 2
+n_layers: 2
+nip_lambda: 1.0
+norm_lambda: 0.1
+normalize_all: true
+normalize_field: null
+num_imagtokens: 15
+numerical_features: []
+preload_weight: null
+relation_kg_num_interval: null
+repeatable: true
+reproducibility: true
+require_pow: false
+rm_dup_inter: null
+save_dataloaders: false
+save_dataset: false
+seed: 2026
+seq_len:
+  item_id_list: 30
+seq_separator: ' '
+show_progress: false
+shuffle: true
+sm_flag: true
+sm_prob: 0.5
+state: INFO
+stopping_step: 10
+tau: 0.3
+temper: 0.075
+temperature: 0.07
+text_embedding_dim: 768
+threshold: null
+topk:
+- 10
+- 20
+train_batch_size: 2048
+train_neg_sample_args: null
+train_stage: pretrain
+transform: null
+unload_col: null
+unused_col: null
+use_gpu: true
+user_inter_num_interval: null
+val_interval: null
+valid_metric: NDCG@10
+valid_metric_bigger: true
+weight_decay: 0.0
+weighted_score_flag: true
+worker: 0
+start_alpha: 1.0
+end_alpha: 1.5
+n0: 10
+w: 1.0
+text_feature_path: dataset/electronics/t_feat_Electronics_30.npy
+image_feature_path: dataset/electronics/v_feat_Electronics.npy
+anchor_text_feature_path: dataset/electronics/m_feat_Electronics_4_12.npy
+anchor_image_feature_path: dataset/electronics/i_feat_Electronics_4_30.npy
