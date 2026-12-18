@@ -79,7 +79,7 @@ load_col:
 log_wandb: false
 loss_decimal_place: 4
 loss_type: CE
-max_seq_len: 30
+max_seq_len: 20
 merged_att_layers: 3
 metric_decimal_place: 8
 metrics:

@@ -5,7 +5,7 @@ ITEM_ID_LIST_FILED: item_id_list
 ITEM_LIST_LENGTH_FIELD: item_length
 LABEL_FIELD: label
 LIST_SUFFIX: _list
-MAX_ITEM_LIST_LENGTH: 30
+MAX_ITEM_LIST_LENGTH: 20
 NEG_PREFIX: neg_
 POSITION_FIELD: position_id
 RATING_FIELD: rating
@@ -80,7 +80,7 @@ load_col:
 log_wandb: false
 loss_decimal_place: 4
 loss_type: CE
-max_seq_len: 30
+max_seq_len: 20
 merged_att_layers: 3
 metric_decimal_place: 8
 metrics:
