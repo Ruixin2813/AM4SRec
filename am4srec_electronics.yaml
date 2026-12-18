@@ -1,8 +1,7 @@
 ENTITY_ID_FIELD: entity_id
 HEAD_ENTITY_ID_FIELD: head_id
 ITEM_ID_FIELD: item_id
-ITEM_ID_LIST_FILED: item_id_list
-ITEM_LIST_LENGTH_FIELD: item_length
+ITEM_LIST_LENGTH_FIELD: item_id_list_length
 LABEL_FIELD: label
 LIST_SUFFIX: _list
 MAX_ITEM_LIST_LENGTH: 20
@@ -49,7 +48,7 @@ eval_args:
   order: TO
   split:
     LS: valid_and_test
-eval_batch_size: 4096
+eval_batch_size: 2048
 eval_step: 1
 field_separator: "\t"
 filter_inter_by_user_or_item: true
@@ -110,7 +109,7 @@ save_dataloaders: false
 save_dataset: false
 seed: 2026
 seq_len:
-  item_id_list: 30
+  item_id_list: 20
 seq_separator: ' '
 show_progress: false
 shuffle: true
@@ -141,7 +140,7 @@ weight_decay: 0.0
 weighted_score_flag: true
 worker: 0
 start_alpha: 1.0
-end_alpha: 1.5
+end_alpha: 1.0
 n0: 10
 w: 1.0
 text_feature_path: dataset/electronics/t_feat_Electronics_30.npy

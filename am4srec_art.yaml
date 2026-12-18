@@ -141,7 +141,7 @@ weight_decay: 0.0
 weighted_score_flag: true
 worker: 0
 start_alpha: 1.0
-end_alpha: 1.5
+end_alpha: 1.0
 n0: 20
 w: 1.0
 text_feature_path: dataset/art/t_feat_Art_30.npy

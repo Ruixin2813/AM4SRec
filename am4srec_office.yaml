@@ -48,7 +48,7 @@ eval_args:
   order: TO
   split:
     LS: valid_and_test
-eval_batch_size: 4096
+eval_batch_size: 2048
 eval_step: 1
 field_separator: "\t"
 filter_inter_by_user_or_item: false
@@ -141,7 +141,7 @@ weight_decay: 0.0
 weighted_score_flag: true
 worker: 0
 start_alpha: 1.0
-end_alpha: 1.5
+end_alpha: 1.0
 n0: 20
 w: 1.0
 text_feature_path: dataset/office/t_feat_Office_30.npy
